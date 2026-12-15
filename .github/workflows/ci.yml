@@ -52,8 +52,13 @@ jobs:
         run: pip install -e ".[dev]"
 
       # Execute the complete ML pipeline
-      - name: Run training pipeline
+      # Establish the original model as the champion
+      - name: Train champion model
         run: python -m failure_risk.pipeline --config config.yaml
+
+      # Evaluate the experimental model against the champion
+      - name: Run experimental pipeline
+        run: python -m failure_risk.pipeline --config config_experiment.yaml
 
       # Upload model artifacts even if training or the gate fails
       - name: Upload model artifacts
