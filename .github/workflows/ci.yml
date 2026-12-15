@@ -1,0 +1,64 @@
+name: ci
+
+# STEP 1: Trigger CI on every push and pull request
+on:
+  push:
+  pull_request:
+
+jobs:
+  # STEP 2: Test job
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Check out the repository
+      - uses: actions/checkout@v4
+
+      # Set up Python 3.11
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      # Install project and development dependencies
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+
+      # Check code quality
+      - name: Run Ruff
+        run: ruff check src tests
+
+      # Run all unit tests
+      - name: Run tests
+        run: pytest -q
+
+  # STEP 3: Training job
+  train:
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      # Check out the repository
+      - uses: actions/checkout@v4
+
+      # Set up Python 3.11
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      # Install project dependencies
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+
+      # Execute the complete ML pipeline
+      - name: Run training pipeline
+        run: python -m failure_risk.pipeline --config config.yaml
+
+      # Upload model artifacts even if training or the gate fails
+      - name: Upload model artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: models
+          path: models/

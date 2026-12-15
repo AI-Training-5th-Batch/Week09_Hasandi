@@ -1,0 +1,25 @@
+# Everything that can change between runs lives here, not in the code.
+data:
+  path: data/reference.csv
+  target: label_fail_7d
+  week_col: week
+  validation_weeks: 1          # the last N weeks are held out, never shuffled
+
+features: [vibration, vib_trend_7d, temp_c, pressure_bar, throughput, age_years]
+
+model:
+  n_estimators: 150
+  max_depth: 3
+  learning_rate: 0.1
+  random_state: 10
+
+threshold: 0.3                 # alert when the 7-day failure risk is 30% or more
+
+gate:                          # a candidate must pass ALL of these to be promoted
+  min_recall: 0.55
+  min_auc: 0.85
+  must_beat_baseline: true      # at the same alert rate as the handbook rule
+  max_recall_drop_vs_champion: 0.02   # compared at the champion's alert rate
+  max_auc_drop_vs_champion: 0.01
+
+registry_dir: models
