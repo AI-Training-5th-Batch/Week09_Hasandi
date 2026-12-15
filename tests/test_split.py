@@ -24,3 +24,7 @@ def test_split_is_deterministic(ref):
 def test_too_little_data_fails_loudly(ref):
     with pytest.raises(ValueError):
         time_split(ref[ref.week == 0], "week", 1)
+
+# Temporary test to demonstrate CI failure
+def test_ci_failure_demo():
+    assert False, "Intentional CI failure demonstration"
